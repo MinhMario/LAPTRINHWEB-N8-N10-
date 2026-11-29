@@ -18,7 +18,7 @@ from app.core.deps import admin_required, login_required, student_required
 from app.core.errors import ApiError, register_error_handlers
 from app.core.rate_limit import login_limiter
 from app.core.security import hash_password
-from app.db.database import SessionLocal
+from app.db.database import SessionLocal, init_sqlite_db
 from app.main import app
 from app.models import AuditLog, ClassRoom, Major, ProfileUpdateRequest, Skill, Student, User
 from app.routers import auth as auth_router
@@ -35,11 +35,12 @@ def reset_runtime_state():
     thử đăng nhập nhiều lần...), không phụ thuộc trạng thái tích tụ của lần chạy trước.
     """
     login_limiter.clear()
+    init_sqlite_db()
     with SessionLocal() as db:
         db.execute(
             update(ProfileUpdateRequest)
             .where(ProfileUpdateRequest.status == "pending", ProfileUpdateRequest.id > 1)
-            .values(status="rejected", reject_reason="Dọn dữ liệu test")
+            .values(status="rejected", pending_flag=None, reject_reason="Dọn dữ liệu test")
         )
         db.commit()
     yield

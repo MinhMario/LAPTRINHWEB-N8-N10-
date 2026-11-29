@@ -101,7 +101,9 @@ def approve_request(db: Session, admin: User, request_id: int) -> dict:
     if "hobbies" in cleaned: student.hobbies = cleaned["hobbies"] or None
     if "skills" in cleaned: student_service.sync_student_skills(db, student, cleaned["skills"])
     if "social_links" in cleaned: student_service.sync_student_social_links(db, student, cleaned["social_links"])
-    req.status, req.pending_flag, req.reviewed_by, req.reviewed_at = "approved", None, admin.id, datetime.now().replace(microsecond=0)
+    now = datetime.now().replace(microsecond=0)
+    student.updated_at = now
+    req.status, req.pending_flag, req.reviewed_by, req.reviewed_at = "approved", None, admin.id, now
     audit_service.write_log(db, user_id=admin.id, action="approve", target_type="student", target_id=student.id,
                             old_data=old_data, new_data=_extract_current_fields(student, cleaned.keys()))
     db.commit()

@@ -1,6 +1,6 @@
 # Hướng dẫn cài đặt và chạy dự án
 
-Website quản lý hồ sơ sinh viên sử dụng **Back-end Python (FastAPI) + MySQL** và **Front-end HTML/CSS/JS tĩnh**. Back-end phục vụ luôn thư mục `frontend/`, nên chỉ cần chạy **1 server duy nhất** ở cổng `8000`.
+Website quản lý hồ sơ sinh viên sử dụng **Back-end Python (FastAPI) + SQLite / MySQL** và **Front-end HTML/CSS/JS tĩnh**. Back-end phục vụ luôn thư mục `frontend/`, nên chỉ cần chạy **1 server duy nhất** ở cổng `8000`.
 
 ---
 
@@ -26,7 +26,9 @@ Laptrinhweb(n8-n10)/
 ## 2. Yêu cầu môi trường
 
 - **Python 3.10+**
-- **MySQL 8+** (hoặc MariaDB 10.5+) đang chạy ở cổng `3306`
+- **CSDL** (chọn 1 trong 2 chế độ trong `backend\.env`):
+  - **SQLite (`DB_ENGINE=sqlite`, mặc định trong `.env.example`)**: không cần cài gì thêm, tự tạo file `backend\student.db` kèm dữ liệu mẫu.
+  - **MySQL 8+ / MariaDB 10.5+ (`DB_ENGINE=mysql`)**: đang chạy ở cổng `3306`.
 
 ---
 
@@ -65,13 +67,18 @@ MAX_AVATAR_MB=2
 ```
 
 ### Bước 3: Nạp CSDL và dữ liệu mẫu
-Chạy file `backend\sql\schema.sql` vào MySQL để tạo database `student_db` (gồm **1 admin** và **20 sinh viên mẫu**):
-
+- **Nếu dùng SQLite (`DB_ENGINE=sqlite`)**: bỏ qua bước này — server tự tạo `backend\student.db` khi khởi động. Muốn tạo lại dữ liệu mẫu từ đầu, chạy:
 ```powershell
-mysql -u root -p < sql\schema.sql
+..\..\venv\Scripts\python.exe sql\init_sqlite.py
 ```
 
-> **Lưu ý:** Chạy lại `schema.sql` sẽ xóa và tạo mới lại toàn bộ bảng cùng dữ liệu mẫu trong `student_db`.
+- **Nếu dùng MySQL (`DB_ENGINE=mysql`)**: nạp `backend\sql\schema.sql` để tạo database `student_db` (gồm **1 admin** và **20 sinh viên mẫu**):
+```powershell
+..\..\venv\Scripts\python.exe sql\import_schema.py
+```
+*(hoặc `mysql -u root -p < sql\schema.sql`)*
+
+> **Lưu ý:** Chạy lại `init_sqlite.py` / `import_schema.py` sẽ xóa và tạo mới lại toàn bộ bảng cùng dữ liệu mẫu.
 
 ---
 
@@ -111,7 +118,7 @@ Tại thư mục `Laptrinhweb(n8-n10)\backend`:
 ..\..\venv\Scripts\python.exe -m pytest -v
 ```
 
-Bộ test sẽ kiểm tra toàn bộ API (20 test case) trực tiếp trên MySQL `student_db` và tự dọn dữ liệu tạm sau khi chạy xong.
+Bộ test sẽ kiểm tra toàn bộ API (22 test case) trên chế độ CSDL đang cấu hình trong `.env` (SQLite hoặc MySQL) và tự dọn dữ liệu tạm sau khi chạy xong.
 
 ---
 

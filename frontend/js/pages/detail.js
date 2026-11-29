@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       avatarImg.alt = student.full_name;
 
       const genderBadge = document.getElementById("detail-gender-badge");
-      genderBadge.textContent = student.gender === "Nữ" ? "♀️" : "♂️";
+      genderBadge.textContent = student.gender === "Nữ" ? "♀️" : student.gender === "Nam" ? "♂️" : "⚧️";
       genderBadge.title = `Giới tính: ${student.gender || "Chưa rõ"}`;
 
       document.getElementById("detail-name").textContent = student.full_name;
@@ -117,11 +117,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       // 5. Render Cột 2 - Thông tin cá nhân
       const protectedHtml = '<span class="protected-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Được bảo mật</span>';
 
+      const isPrivateHidden = student.email === null;
       document.getElementById("detail-birth-date").innerHTML = student.birth_date ? escapeHtml(formatDate(student.birth_date)) : protectedHtml;
       document.getElementById("detail-gender").textContent = student.gender || "—";
       document.getElementById("detail-email").innerHTML = student.email ? escapeHtml(student.email) : protectedHtml;
       document.getElementById("detail-phone").innerHTML = student.phone ? escapeHtml(student.phone) : protectedHtml;
-      document.getElementById("detail-address").innerHTML = student.address ? escapeHtml(student.address) : (student.address === null ? protectedHtml : "—");
+      document.getElementById("detail-address").innerHTML = student.address ? escapeHtml(student.address) : (isPrivateHidden ? protectedHtml : "—");
       document.getElementById("detail-created-at").textContent = formatDate(student.created_at);
       document.getElementById("detail-updated-at").textContent = student.updated_at ? formatDateTime(student.updated_at) : "Chưa chỉnh sửa";
 
